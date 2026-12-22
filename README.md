@@ -12,7 +12,7 @@ Download and unzip the project, or clone it with Git. Open the folder that conta
 python main.py --examples
 ```
 
-To run all **35 tests**, use this command.
+To run all **41 tests**, use this command.
 
 ```sh
 python -m unittest -v
@@ -150,12 +150,12 @@ I shared this case with Codex. We changed the checker to keep a short membership
 
 I used Codex to plan the work, write code, and run tests. I asked for a menu because typing the full command for every check was slow. I also brought back examples that fooled the checker. We saved them as tests so future changes have to pass them too.
 
-## 🟣 What I would improve next
+## Revision and remaining limits
 
-| Priority | What can go wrong today | What I would add |
-| --- | --- | --- |
-| **1. Keep rules with every benefit** | A “Gold members only” heading applies to just the next sentence. The checker can miss that the next two benefits also require Gold membership. | Keep the rule active until the next heading. Test a policy with separate Gold and Silver sections. |
-| **2. Understand more ways to say the same thing** | “Returns require a receipt” can get `UNSUPPORTED` even when the policy says “A receipt is required for returns.” | Add pairs of sentences that mean the same thing and test small changes that reverse the meaning. |
-| **3. Make longer policies easier to use** | The menu takes one line at a time. | Let people open a text file and jump to the exact line behind each verdict. |
+After the initial submission, a ChatGPT assistant checked a fresh clone, added focused regression tests and made small changes:
 
-For now, use this tool to review short English replies. Check unclear results against the original policy before sending an answer to a customer.
+- Short membership headings now stay with later benefits until another heading or a blank line. Tests cover separate Gold and Silver sections and missing conditions.
+- The checker recognizes the tested receipt-requirement paraphrases, such as "Returns require a receipt" and "A receipt is required for returns." Tests also cover negation and nearby non-equivalent claims.
+- On Windows, `python -m unittest -v` passed all 41 tests, including the seven examples.
+
+This is still a rule-based checker, not general semantic understanding. Paraphrase support and heading recognition are narrow; different wording or layout can still be missed or misclassified. Check unclear results against the original policy.

@@ -14,7 +14,7 @@ _JOIN = re.compile(r",?\s+and\s+", re.I)
 _IMPERATIVE = re.compile(r"^(?:please )?(?:bring|show|keep|provide|present|include)\s+", re.I)
 _NEGATION = re.compile(r"\b(?:not|never|cannot)\b|n['’]t\b", re.I)
 _HEADING = re.compile(r"\b(?:members|customers|users|subscribers|guests|plans) only[.:]?$", re.I)
-_BOUNDARY = re.compile(r"(?<!\bapprox\.)(?:(?<=[.!?])\s+|[;\n]+)", re.I)
+_BOUNDARY = re.compile(r"(?<!\bapprox\.)(?<=[.!?])\s+|(?<=\bonly:)\s+|;+", re.I)
 
 
 def _can_split(sentence: str, parts: list[str]) -> bool:
@@ -31,18 +31,27 @@ def _can_split(sentence: str, parts: list[str]) -> bool:
 
 
 def extract_claims(text: str) -> list[str]:
-    """Split statements and simple coordinated clauses with separate subjects."""
+    """Keep a membership heading with each benefit until a new section or blank line."""
     claims = []
-    sentences = iter(s.strip() for s in _BOUNDARY.split(text.strip()) if re.search(r"\w", s))
-    for sentence in sentences:
-        # A short membership heading qualifies the next statement, even on a new line.
-        if _HEADING.search(sentence) and not _VERB.search(sentence):
-            sentence = (sentence + " " + next(sentences, "")).strip()
-        parts = _JOIN.split(sentence)
-        if _can_split(sentence, parts):
-            claims.extend(parts)
-        else:
-            claims.append(sentence)
+    section = heading = ""
+    for line in text.splitlines():
+        if not line.strip():
+            section = heading = ""
+            continue
+        for index, sentence in enumerate(_BOUNDARY.split(line.strip())):
+            sentence = sentence.strip()
+            if not re.search(r"\w", sentence):
+                continue
+            if _HEADING.search(sentence) and not _VERB.search(sentence):
+                heading = sentence
+                # An aside in ordinary prose applies to the next sentence only.
+                if index == 0 or section:
+                    section = heading
+                continue
+            parts = _JOIN.split(sentence)
+            for part in parts if _can_split(sentence, parts) else [sentence]:
+                claims.append(f"{heading}\n{part}" if heading else part)
+            heading = section
     return claims
 
 
@@ -50,11 +59,21 @@ _TIME_UNIT = r"(?:business day|day|week|month|hour|year|minute)"
 
 
 def normalize(text: str) -> str:
+    # extract_claims keeps the heading on its own line so it cannot be confused
+    # with words inside the benefit. Keep the original text for evidence.
+    heading, _, body = text.partition("\n")
+    if body and _HEADING.search(heading):
+        return normalize(heading.rstrip(".:")) + "\n" + normalize(body)
     # Keep word order, qualifications, signs, units, and decimal points.
     text = " ".join(text.casefold().split()).rstrip(".!")
     text = text.replace("’", "'")
     text = re.sub(r"\b(is|are|must|do)n't\b", r"\1 not", text)
     text = re.sub(r"\bcan(?:not|'t)\b", "can not", text)
+    # Only rewrite a complete requirement. Never discard qualifiers or negation.
+    requirement = re.fullmatch(r"(returns|exchanges) (do not )?require a receipt", text)
+    if requirement:
+        negation = "not " if requirement[2] else ""
+        return f"a receipt is {negation}required for {requirement[1]}"
     # Restrict decimal normalization to money and durations, leaving IDs intact.
     text = re.sub(
         rf"[$£€₹]\d+\.\d+(?![\d.])|(?<![\w.])\d+\.\d+(?= {_TIME_UNIT}s?\b)",
@@ -78,6 +97,10 @@ _VALUE = re.compile(
 
 def conflict(left: str, right: str) -> str | None:
     """Recognize narrow conflicts only when the rest of both facts matches."""
+    left_scope, _, left = left.rpartition("\n")
+    right_scope, _, right = right.rpartition("\n")
+    if left_scope != right_scope:
+        return None
     for negative, positive in ((left, right), (right, left)):
         if _NEGATION.search(positive) or _SCOPE.search(negative):
             continue

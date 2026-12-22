@@ -17,6 +17,69 @@ ANSWER = (
 
 
 class AdversarialTests(unittest.TestCase):
+    def test_requirement_paraphrases_keep_the_original_evidence(self):
+        for passive, active in [
+            ("A receipt is required for returns.", "Returns require a receipt."),
+            ("A receipt is not required for exchanges.", "Exchanges don't require a receipt."),
+        ]:
+            for policy, reply in [(passive, active), (active, passive)]:
+                with self.subTest(policy=policy):
+                    report = check_answer(policy, reply, [policy])
+                    self.assertEqual(report["overall_verdict"], "SUPPORTED")
+                    self.assertEqual(report["claims"][0]["evidence"], [policy])
+                    self.assertEqual(report["missing_required"], [])
+
+    def test_reversing_a_requirement_is_a_conflict(self):
+        for policy, reply in [
+            ("A receipt is required for returns.", "Returns do not require a receipt."),
+            ("Returns require a receipt.", "A receipt is not required for returns."),
+        ]:
+            with self.subTest(reply=reply):
+                report = check_answer(policy, reply, [policy])
+                self.assertEqual(report["overall_verdict"], "CONTRADICTED")
+                self.assertEqual(report["missing_required"], [policy])
+
+    def test_nearby_requirements_are_not_interchangeable(self):
+        for policy, reply in [
+            ("A receipt is required for returns.", "Exchanges require a receipt."),
+            ("An original receipt is required for returns.", "Returns require a receipt."),
+            ("A receipt is required for returns over $50.", "Returns require a receipt."),
+            ("A receipt is required for returns.", "Returns may require a receipt."),
+        ]:
+            with self.subTest(policy=policy, reply=reply):
+                self.assertEqual(check_answer(policy, reply)["overall_verdict"], "UNSUPPORTED")
+
+    def test_later_benefits_keep_the_membership_rule(self):
+        for separator in [" ", "\n"]:
+            with self.subTest(separator=separator):
+                policy = separator.join(["Gold members only.", "Pickup is free.",
+                                         "Delivery is free.", "Gift wrapping is free."])
+                result = check_answer(policy, "Delivery is free. Gift wrapping is free.")
+                self.assertEqual([c["verdict"] for c in result["claims"]],
+                                 ["UNSUPPORTED", "UNSUPPORTED"])
+                scoped = "Gold members only. Delivery is free. Gift wrapping is free."
+                result = check_answer(policy, scoped)
+                self.assertEqual([c["verdict"] for c in result["claims"]],
+                                 ["SUPPORTED", "SUPPORTED"])
+
+    def test_membership_switch_and_reversed_benefit(self):
+        policy = ("Gold members only:\nPickup is free. Delivery is free.\n"
+                  "Silver members only:\nGift wrapping is free. Delivery is not free.")
+        for reply, expected in [
+            ("Gold members only. Delivery is free.", "SUPPORTED"),
+            ("Silver members only. Delivery is not free.", "SUPPORTED"),
+            ("Silver members only. Delivery is free.", "CONTRADICTED"),
+            ("Gold members only. Delivery is not free.", "CONTRADICTED"),
+            ("Silver members only. Pickup is free.", "UNSUPPORTED"),
+        ]:
+            with self.subTest(reply=reply):
+                self.assertEqual(check_answer(policy, reply)["overall_verdict"], expected)
+
+    def test_blank_line_ends_a_membership_section(self):
+        policy = "Gold members only.\nPickup is free. Delivery is free.\n\nReturns require a receipt."
+        self.assertEqual(check_answer(policy, "Returns require a receipt.")["overall_verdict"],
+                         "SUPPORTED")
+
     def test_combined_answer(self):
         result = check_answer(POLICY, ANSWER, ["Bring your order number."])
         self.assertEqual([c["verdict"] for c in result["claims"]], [
