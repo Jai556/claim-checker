@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="208" viewBox="0 0 1040 208" role="img" aria-labelledby="title desc">
+  <title id="title">Claim Checker</title>
+  <desc id="desc">A Python tool that checks an AI answer against a policy, one claim at a time.</desc>
+  <rect width="1040" height="208" rx="18" fill="#10213b"/>
+  <path d="M0 176 H335" stroke="#1b3758" stroke-width="1"/>
+  <g font-family="Helvetica" style="font-family:Arial,Helvetica,sans-serif">
+    <text x="44" y="46" fill="#9cb8d9" font-size="16" font-weight="bold" letter-spacing="2">PYTHON  /  OFFLINE TOOL</text>
+    <text x="41" y="117" fill="#f6faff" font-size="68" font-weight="bold">Claim <tspan fill="#66e2d1">Checker</tspan></text>
+    <text x="44" y="157" fill="#e2ecfb" font-size="24">Does the policy back up the AI’s answer?</text>
+  </g>
+  <g fill="none" stroke="#244260" stroke-width="1.5">
+    <circle cx="850" cy="106" r="183"/>
+    <circle cx="850" cy="106" r="153"/>
+    <circle cx="850" cy="106" r="123"/>
+  </g>
+  <g transform="translate(744 24) rotate(-6 89 77)">
+    <rect x="-18" y="5" width="184" height="156" rx="12" fill="#366893"/>
+    <rect width="184" height="156" rx="12" fill="#eef6ff"/>
+    <rect x="21" y="22" width="76" height="9" rx="4" fill="#254f79"/>
+    <path d="M23 52 H151 M23 87 H151 M23 122 H151" fill="none" stroke="#c8daed" stroke-width="6" stroke-linecap="round"/>
+    <path d="M23 64 H99 M23 99 H131 M23 134 H110" fill="none" stroke="#c8daed" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g stroke="#10213b" stroke-width="4">
+    <circle cx="925" cy="48" r="23" fill="#63e5b3"/>
+    <circle cx="925" cy="104" r="23" fill="#ff8e93"/>
+    <circle cx="925" cy="160" r="23" fill="#ffda78"/>
+  </g>
+  <g fill="none" stroke="#10213b" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+    <path d="M916 48 l6 6 12 -13"/>
+    <path d="M918 97 l14 14 M932 97 l-14 14"/>
+    <path d="M919 154 C919 145 935 146 931 155 C930 158 925 158 925 162"/>
+  </g>
+  <circle cx="925" cy="169" r="2.4" fill="#10213b"/>
+</svg>
