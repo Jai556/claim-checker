@@ -1,0 +1,46 @@
+[
+  {
+    "name": "A free replacement",
+    "reference": "Your first replacement card is free of charge. Extra cards cost $8.",
+    "answer": "Your first replacement card is free.",
+    "expected": ["SUPPORTED"]
+  },
+  {
+    "name": "An invented promise",
+    "reference": "We send a tracking link when your card ships.",
+    "answer": "We send a tracking link within 10 minutes of your order.",
+    "expected": ["UNSUPPORTED"]
+  },
+  {
+    "name": "Two claims in one sentence",
+    "reference": "Store pickup is free. A photo ID is required for pickup.",
+    "answer": "Store pickup is free and home delivery is free.",
+    "expected": ["SUPPORTED", "UNSUPPORTED"]
+  },
+  {
+    "name": "Wrong fee",
+    "reference": "The replacement fee is $12. The delivery fee is $5.",
+    "answer": "The replacement fee is $5.",
+    "expected": ["CONTRADICTED"]
+  },
+  {
+    "name": "Reversed policy",
+    "reference": "International delivery is not available.",
+    "answer": "International delivery is available.",
+    "expected": ["CONTRADICTED"]
+  },
+  {
+    "name": "An unrelated claim",
+    "reference": "Digital receipts are available in your account.",
+    "answer": "The airport shuttle operates every hour.",
+    "expected": ["UNSUPPORTED"]
+  },
+  {
+    "name": "A required step left out",
+    "reference": "Pickup is available on weekends. Bring your order number. The store has parking.",
+    "answer": "Pickup is available on weekends.",
+    "required": ["Bring your order number."],
+    "expected": ["SUPPORTED"],
+    "expected_missing": ["Bring your order number."]
+  }
+]
